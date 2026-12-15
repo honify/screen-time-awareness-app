@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 48 48">
+  <title>Aware</title>
+  <rect width="48" height="48" rx="12" fill="#101B22"/>
+  <path d="M24,10a14,14 0,1 0,14 14M24,17v7l5,4" fill="none" stroke="#90E5CB" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="36.5" cy="11" r="2.5" fill="#F4C190"/>
+</svg>
