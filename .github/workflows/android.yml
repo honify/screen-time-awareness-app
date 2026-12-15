@@ -1,0 +1,110 @@
+name: Aware APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['31', '34', '36', '37.0']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '17093898'
+      - name: Install build tools and emulator
+        run: |
+          sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0' 'build-tools;37.0.0' 'platform-tools' emulator 'system-images;android-${{ matrix.api }};default;x86_64'
+          sudo chown "$USER" /dev/kvm
+          avdmanager create avd --force -n aware -k 'system-images;android-${{ matrix.api }};default;x86_64' <<< no
+          # A new AVD defaults to 12 GB, larger than the runner's free disk.
+          config="$HOME/.android/avd/aware.avd/config.ini"
+          sed -i '/^disk.dataPartition.size[[:space:]]*=/d' "$config"
+          echo 'disk.dataPartition.size=2048M' >> "$config"
+      - name: Test on Android
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/emulator.log"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd aware -partition-size 2048 -no-window -gpu swiftshader \
+            -no-audio -no-snapshot -no-boot-anim -no-metrics > "$log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          deadline=$((SECONDS + 360))
+          until timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null || (( SECONDS >= deadline )); then
+              tail -100 "$log"
+              exit 1
+            fi
+            sleep 3
+          done
+          adb shell input keyevent 82
+          for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb shell settings put global "$setting" 0
+          done
+          ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.unlockSmoke=true
+      - name: JVM tests and lint
+        if: matrix.api == '31'
+        run: ./gradlew testDebugUnitTest lintDebug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Test-Results-${{ matrix.api }}
+          path: app/build/reports/
+          if-no-files-found: warn
+
+  apk:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '17093898'
+      - run: sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0' 'build-tools;37.0.0'
+      - name: Build debug APK and verify signature and permissions
+        run: |
+          set -euo pipefail
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk Aware.apk
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          "$tools/apksigner" verify --verbose --print-certs Aware.apk
+          "$tools/aapt" dump permissions Aware.apk > permissions.txt
+          if grep -Fq android.permission.INTERNET permissions.txt; then exit 1; fi
+          sha256sum Aware.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aware-APK
+          path: |
+            Aware.apk
+            SHA256SUMS
+            permissions.txt
+          if-no-files-found: error
+          retention-days: 30
