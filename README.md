@@ -21,6 +21,7 @@
   <a href="#first-unlock">Setup</a> ·
   <a href="#focus">Focus</a> ·
   <a href="#build-from-source">Build from source</a> ·
+  <a href="https://www.swedq.se/blog/what-comes-after-saas-ai-built-personal-software">Blog post</a> ·
   <a href="https://github.com/honify/screen-time-awareness-app/issues">Issues</a>
 </p>
 
@@ -184,3 +185,13 @@ On a physical phone, also test biometric and PIN unlocks, rapid relocks, calls, 
 | From break settings to an overlay | [Focus rules](app/src/main/java/dev/honify/aware/FocusRules.kt) → [App monitoring](app/src/main/java/dev/honify/aware/FocusWatch.kt) |
 | Storage and exports | [Room database](app/src/main/java/dev/honify/aware/Store.kt) · [Backup and restore](app/src/main/java/dev/honify/aware/Transfer.kt) |
 | Verification | [Unit tests](app/src/test/java/dev/honify/aware/) · [Device tests](app/src/androidTest/java/dev/honify/aware/) · [Build history](https://github.com/honify/screen-time-awareness-app/actions/workflows/android.yml) |
+
+## Behind Aware
+
+<a href="https://www.swedq.se/"><img align="right" src="docs/swedq.png" width="148" alt="SwedQ"></a>
+
+I’m [Mehrdad Kianian](https://github.com/honify), a consultant at [SwedQ](https://www.swedq.se/). I built Aware as a personal project because I kept picking up my phone every few minutes. I wanted to see that habit at the moment I unlocked it.
+
+I used Codex on my phone to create the first version and GitHub Actions to build the APK. That got me wondering how many of us would build our own apps if we could describe exactly what we needed.
+
+Read my article on the SwedQ blog → [**What Comes After SaaS? AI-Built Personal Software**](https://www.swedq.se/blog/what-comes-after-saas-ai-built-personal-software)
