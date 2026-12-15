@@ -1,0 +1,35 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.jks
+*.keystore
+*.apk
+*.iml
+.codex/
+
+# Local credentials and signing files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+key.properties
+keystore.properties
+signing.properties
+google-services.json
+.aware-signing/
+
+# Local history, exports and build artifacts
+*.aware
+*.db
+*.db-*
+*.sqlite*
+*.csv
+Aware.json
+*.aab
+*.apks
+*.log
+.DS_Store
