@@ -39,8 +39,8 @@ Aware shows both numbers before you open another app. Tap **Continue** to get on
 
 ## Get the APK
 
-1. Sign in to GitHub and open [successful builds on main](https://github.com/honify/screen-time-awareness-app/actions/workflows/android.yml?query=branch%3Amain+status%3Asuccess).
-2. Open the newest successful run. Under **Artifacts**, select **Aware-APK**.
+1. Sign in to GitHub and open [Aware APK in GitHub Actions](https://github.com/honify/screen-time-awareness-app/actions/workflows/android.yml).
+2. Open the newest run on `main` with a green check mark. Under **Artifacts**, select **Aware-APK**.
 3. Extract the ZIP and open **Aware.apk** on your Android 12+ phone. The archive also contains a SHA-256 checksum and a list of permissions.
 
 GitHub keeps these downloads for up to 30 days. If the artifact has expired, you can [build the app locally](#build-from-source).
